@@ -1,6 +1,9 @@
 {
   "name": "dailydukaannn",
   "version": "1.0.0",
+  "engines": {
+    "node": "22.x"
+  },
   "description": "DailyDukaan - Smart Neighborhood Store & Kirana Management System",
   "main": "backend/server.js",
   "scripts": {
