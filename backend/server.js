@@ -36,15 +36,25 @@ app.use((req, res, next) => {
 
 const allowedOrigins = new Set([
   `http://localhost:${PORT}`,
-  `http://127.0.0.1:${PORT}`
+  `http://127.0.0.1:${PORT}`,
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '')] : []),
+  ...String(process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean)
 ]);
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin || allowedOrigins.has(origin)) return cb(null, true);
-    return cb(new Error('CORS origin not allowed'));
-  },
-  credentials: true
-}));
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  const host = req.get('host');
+  let isSameHost = false;
+  if (origin && host) {
+    try { isSameHost = new URL(origin).host === host; } catch (_) {}
+  }
+  cors({
+    origin: (reqOrigin, cb) => {
+      if (!reqOrigin || isSameHost || allowedOrigins.has(reqOrigin)) return cb(null, true);
+      return cb(new Error('CORS origin not allowed'));
+    },
+    credentials: true
+  })(req, res, next);
+});
 
 app.use(express.json({ limit: '4mb' }));
 app.use(cookieParser());
