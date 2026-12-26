@@ -1,0 +1,27 @@
+{
+  "name": "dailydukaannn",
+  "version": "1.0.0",
+  "description": "DailyDukaan - Smart Neighborhood Store & Kirana Management System",
+  "main": "backend/server.js",
+  "scripts": {
+    "dev": "nodemon",
+    "start": "node backend/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^12.4.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^7.0.10"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

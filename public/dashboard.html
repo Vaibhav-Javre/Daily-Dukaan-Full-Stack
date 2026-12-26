@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DailyDukaan - Dashboard</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#2e8b57" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="css/style2.css">
+    <link rel="stylesheet" href="css/AddProduct.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<style>
+  @keyframes tick-pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .tick-animate {
+    animation: tick-pop 380ms ease-out both;
+  }
+</style>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="images/logo3.png" alt="DailyDukaan Logo">
+        </div>
+        <nav class="header-nav" aria-label="Main navigation">
+            <div class="nav-item" id="nav-home" onclick="navManager.navigate('home')">
+                <i class="fas fa-home"></i>
+                <p><b>Home</b></p>
+            </div>
+            <div class="nav-item" id="nav-dashboard" onclick="navManager.navigate('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <p><b>Dashboard</b></p>
+            </div>
+            <div class="nav-item" id="nav-inventory" onclick="navManager.navigate('inventory')">
+                <i class="fas fa-boxes"></i>
+                <p><b>Inventory</b></p>
+            </div>
+            <div class="nav-item" id="nav-orders" onclick="navManager.navigate('customer-orders')">
+                <i class="fas fa-shopping-bag"></i>
+                <p><b>Orders</b></p>
+            </div>
+            <div class="nav-item" id="nav-settings" onclick="navManager.navigate('settings')">
+                <i class="fas fa-cog"></i>
+                <p><b>Settings</b></p>
+            </div>
+        </nav>
+        
+        <!-- Profile area (right) -->
+        <div class="profile-area">
+            <img id="headerAvatar" class="avatar" src="images/logo3.png" alt="User Avatar" />
+            <span id="userGreeting" class="user-greeting">Hello, Guest</span>
+            <div id="profileMenu" class="profile-menu" aria-hidden="true">
+                <div class="profile-summary">
+                    <img id="menuAvatar" src="images/logo3.png" alt="User Avatar" />
+                    <div>
+                        <div id="menuName" class="name">Guest User</div>
+                        <div id="menuEmail" class="muted" style="font-size:12px;">guest@example.com</div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button type="button" id="btnViewProfile"><i class="fas fa-user"></i> View Profile</button>
+                    <button type="button" id="btnEditProfile"><i class="fas fa-user-edit"></i> Edit Profile</button>
+                    <button type="button" id="btnChangeLanguage"><i class="fas fa-language"></i> Change Language</button>
+                    <button type="button" id="btnLogout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main id="content">
+  <!-- Initial Add Product Button -->
+  <div id="initial-add-btn">
+    <button onclick="openForm()">+ Add Product</button>
+  </div>
+
+  <!-- Product Grid (hidden initially) -->
+  <div id="product-grid" style="display:none;"></div>
+
+  
+
+    </main>
+
+    <footer>
+        <div class="footer-item" id="footer-make-bill" onclick="navManager.navigate('make-bill')">
+            <i class="fas fa-receipt"></i>
+            <p><b>Make Bill</b></p>
+        </div>
+        <div class="footer-item" id="footer-pay-later" onclick="navManager.navigate('pay-later-list')">
+            <i class="fas fa-list"></i>
+            <p><b>Pay Later List</b></p>
+        </div>
+        <div class="footer-item" id="footer-add-product" onclick="openForm()">
+            <i class="fas fa-plus-circle"></i>
+            <p><b>Add Products</b></p>
+        </div>
+        <div class="footer-item" id="footer-orders" onclick="navManager.navigate('customer-orders')">
+            <i class="fas fa-shopping-bag"></i>
+            <p><b>Orders</b></p>
+        </div>
+        <div class="footer-item" id="footer-profit-loss" onclick="navManager.navigate('profit-loss')">
+            <i class="fas fa-chart-line"></i>
+            <p><b>Profit Loss</b></p>
+        </div>
+        <div class="footer-item" id="footer-accounts" onclick="navManager.navigate('accounts')">
+            <i class="fas fa-wallet"></i>
+            <p><b>Accounts</b></p>
+        </div>
+    </footer>
+    <!-- Payment Selection Modal -->
+    <div id="paymentModal" class="app-modal" aria-hidden="true" role="dialog" aria-label="Select Payment Method">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Select Payment Method</h3>
+          <button type="button" class="btn-close" id="btnClosePayment" aria-label="Close">×</button>
+        </div>
+        <div style="display:grid; gap:10px; margin-top:10px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" id="btnSelectCash" class="btn-primary"><i class="fas fa-money-bill-wave"></i> Cash</button>
+            <button type="button" id="btnSelectOnline" class="btn-secondary"><i class="fas fa-qrcode"></i> Online</button>
+          </div>
+          <div id="cashFollowup" style="display:none; border-top:1px solid #e5e9ec; padding-top:8px;">
+            <div style="margin-bottom:6px; font-weight:600;">Print bill?</div>
+            <div style="display:flex; gap:10px;">
+              <button type="button" id="btnCashPrintYes" class="btn-primary">Yes, Print</button>
+              <button type="button" id="btnCashPrintNo" class="btn-secondary">No</button>
+            </div>
+          </div>
+          <div id="paymentError" class="muted" style="color:#c62828; min-height:18px; font-size:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Online Payment (UPI QR) Modal -->
+    <div id="onlinePaymentModal" class="app-modal" aria-hidden="true" role="dialog" aria-label="Online Payment">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Online Payment</h3>
+          <button type="button" class="btn-close" id="btnCloseOnlinePay" aria-label="Close">×</button>
+        </div>
+        <div style="display:grid; gap:10px; margin-top:10px;">
+          <div id="upiInfo" class="muted">Scan the QR to pay.</div>
+          <img id="upiQrImg" alt="UPI QR" style="width:220px; height:220px; object-fit:contain; justify-self:center; border:1px solid #e5e9ec; border-radius:8px;" />
+          <div id="onlinePaidStatus" style="display:none; text-align:center; color:#2e7d32; font-weight:700; margin:10px 0;">
+            <i id="onlinePaidIcon" class="fas fa-check-circle" style="font-size:48px; color:#2e7d32;"></i>
+            <div>Payment received</div>
+          </div>
+          <div id="upiLinkText" class="muted" style="word-break:break-all; font-size:12px;"></div>
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button type="button" id="btnMarkPaid" class="btn-primary">Mark as Paid</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Low Stock Details Modal -->
+    <div id="lowStockModal" class="app-modal" aria-hidden="true" role="dialog" aria-label="Low Stock Items">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Low Stock Items</h3>
+          <button type="button" class="btn-close" id="btnCloseLowStock" aria-label="Close">×</button>
+        </div>
+        <div id="lowStockList" class="list">
+          <!-- populated dynamically -->
+        </div>
+      </div>
+    </div>
+    <!-- Profile Edit Modal -->
+    <div id="profileModal" class="profile-modal" aria-hidden="true" role="dialog" aria-label="Edit Profile">
+      <div class="modal-content">
+        <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Edit Profile</span>
+          <button type="button" class="btn-close" id="btnCloseProfileModal" aria-label="Close" onclick="document.getElementById('btnCancelEdit').click()">×</button>
+        </div>
+        <div class="form-row avatar-preview">
+          <img id="editAvatarPreview" src="images/logo3.png" alt="Avatar Preview" />
+          <div>
+            <label for="editAvatar">Change Photo</label>
+            <input type="file" id="editAvatar" accept="image/*" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="editFullName">Full Name</label>
+          <input type="text" id="editFullName" placeholder="Enter your full name" />
+        </div>
+        <div class="form-row">
+          <label for="editEmail">Email</label>
+          <input type="email" id="editEmail" placeholder="Enter your email" />
+        </div>
+        <div class="form-row">
+          <label for="editUpiId">UPI ID (for online payments)</label>
+          <input type="text" id="editUpiId" placeholder="example@upi" />
+        </div>
+        <div class="modal-form-grid">
+          <div class="form-row">
+            <label for="editStoreName">Store Name</label>
+            <input type="text" id="editStoreName" placeholder="Your Dukaan Name" />
+          </div>
+          <div class="form-row">
+            <label for="editPincode">Store Pincode</label>
+            <input type="text" id="editPincode" placeholder="e.g. 411001" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="editGstin">GSTIN (Optional)</label>
+          <input type="text" id="editGstin" placeholder="e.g. 27ABCDE1234F1Z5" />
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="btnCancelEdit">Cancel</button>
+          <button type="button" class="btn primary" id="btnSaveProfile">Save</button>
+        </div>
+      </div>
+    </div>
+    <!-- Bill Preview Modal -->
+    <div id="billPreviewModal" class="app-modal" aria-hidden="true" role="dialog" aria-label="Bill Preview">
+      <div class="modal-content bill-preview-modal">
+        <div class="modal-header">
+          <h3>Bill Preview</h3>
+          <button type="button" class="btn-close" id="btnCloseBillPreview" aria-label="Close">×</button>
+        </div>
+        <div id="billPreviewContent" class="bill-preview-content">
+          <!-- Filled dynamically with bill details and a bill photo/logo -->
+        </div>
+        <div class="bill-preview-actions" style="flex-wrap:wrap;">
+          <button type="button" id="btnWhatsappBill" class="btn-secondary" style="background:#25D366; color:#fff;"><i class="fab fa-whatsapp"></i> WhatsApp Bill</button>
+          <button type="button" id="btnPrintThermal" class="btn-secondary"><i class="fas fa-receipt"></i> 58mm Thermal</button>
+          <button type="button" id="btnCancelBill" class="btn-secondary">Cancel</button>
+          <button type="button" id="btnPrintBill" class="btn-primary"><i class="fas fa-print"></i> Print A4</button>
+        </div>
+      </div>
+    </div>
+    <!-- Edit Product Modal (used by Inventory edit) -->
+    <div id="editProductModal" class="app-modal" aria-hidden="true" role="dialog" aria-label="Edit Product">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Product</h3>
+          <button type="button" class="btn-close" id="btnCloseEditProduct" aria-label="Close">×</button>
+        </div>
+        <div class="edit-form" style="display:grid; gap:10px;">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <img id="epImagePreview" src="" alt="Product" style="width:64px; height:64px; border-radius:8px; object-fit:cover; border:1px solid #e5e9ec;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="file" id="epImage" accept="image/*" />
+              <button type="button" class="btn-secondary" id="btnRemoveProductImage">Remove Image</button>
+            </div>
+          </div>
+          <div class="modal-form-grid">
+            <div>
+              <label for="epName">Name</label>
+              <input type="text" id="epName" placeholder="Product name" />
+            </div>
+            <div>
+              <label for="epCategory">Category</label>
+              <input type="text" id="epCategory" placeholder="Category" />
+            </div>
+            <div>
+              <label for="epSku">Barcode / SKU</label>
+              <input type="text" id="epSku" placeholder="Scan or enter barcode" />
+            </div>
+            <div>
+              <label for="epUnit">Unit</label>
+              <select id="epUnit" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                <option value="pcs">pcs</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L</option>
+                <option value="ml">ml</option>
+                <option value="pack">pack</option>
+              </select>
+            </div>
+            <div>
+              <label for="epStock">Stock</label>
+              <input type="number" id="epStock" min="0" step="0.01" />
+            </div>
+            <div>
+              <label for="epTax">GST %</label>
+              <select id="epTax" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+                <option value="0">0% (Exempt)</option>
+                <option value="5">5% GST</option>
+                <option value="12">12% GST</option>
+                <option value="18">18% GST</option>
+                <option value="28">28% GST</option>
+              </select>
+            </div>
+            <div>
+              <label for="epCost">Cost Price (₹)</label>
+              <input type="number" id="epCost" min="0" step="0.01" />
+            </div>
+            <div>
+              <label for="epPrice">Selling Price (₹)</label>
+              <input type="number" id="epPrice" min="0" step="0.01" />
+            </div>
+            <div>
+              <label for="epBatch">Batch No.</label>
+              <input type="text" id="epBatch" placeholder="Optional" />
+            </div>
+            <div>
+              <label for="epExpiry">Expiry Date</label>
+              <input type="date" id="epExpiry" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+            <button type="button" class="btn-secondary" id="btnCancelEditProduct">Cancel</button>
+            <button type="button" class="btn-primary" id="btnSaveProductChanges">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Product Form Modal (moved outside #content to persist) -->
+    <div id="addProductFormContainer" class="modal">
+      <div class="modal-content">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; border-bottom:1px solid #e5e9ec; padding-bottom:10px;">
+          <h2 style="margin:0; font-size:1.25rem;">Add New Product</h2>
+          <button type="button" class="btn-close" onclick="closeForm()" aria-label="Close">&times;</button>
+        </div>
+        <form id="addProductForm" class="add-product-grid">
+          <div class="grid-full">
+            <label for="productPhoto">Product Photo:</label>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+              <input type="file" id="productPhoto" accept="image/*" style="flex:1; min-width:180px;">
+              <button type="button" id="btnOpenCamera" class="btn-primary" style="white-space:nowrap;">
+                <i class="fas fa-camera"></i> Open Camera
+              </button>
+            </div>
+            <input type="hidden" id="capturedPhotoDataURL" />
+            <img id="photoPreview" alt="Preview" style="display:none; max-width: 110px; margin-top: 8px; border-radius: 8px; border:1px solid #e2e8f0;" />
+          </div>
+
+          <div class="grid-full">
+            <label for="productName">Product Name:</label>
+            <input type="text" id="productName" placeholder="e.g. Aashirvaad Atta 5kg" required>
+          </div>
+
+          <div>
+            <label for="productCategory">Category:</label>
+            <input type="text" id="productCategory" placeholder="e.g. Grains & Pulses" required>
+          </div>
+
+          <div>
+            <label for="productSku">Barcode / SKU:</label>
+            <input type="text" id="productSku" placeholder="Scan or enter barcode">
+          </div>
+
+          <div>
+            <label for="productStock">Stock:</label>
+            <input type="number" id="productStock" min="0" step="0.01" placeholder="e.g. 25" required>
+          </div>
+
+          <div>
+            <label for="productUnit">Unit:</label>
+            <select id="productUnit">
+              <option value="pcs">pcs</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+              <option value="L">L</option>
+              <option value="ml">ml</option>
+              <option value="pack">pack</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sellingPrice">Selling Price (₹):</label>
+            <input type="number" id="sellingPrice" min="0" step="0.01" placeholder="e.g. 245" required>
+          </div>
+
+          <div>
+            <label for="costPrice">Cost Price (₹):</label>
+            <input type="number" id="costPrice" min="0" step="0.01" placeholder="e.g. 210" required>
+          </div>
+
+          <div>
+            <label for="productTax">GST Rate:</label>
+            <select id="productTax">
+              <option value="0">0% (Exempt)</option>
+              <option value="5">5% GST</option>
+              <option value="12">12% GST</option>
+              <option value="18">18% GST</option>
+              <option value="28">28% GST</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="productHsn">HSN Code:</label>
+            <input type="text" id="productHsn" placeholder="e.g. 1101">
+          </div>
+
+          <div>
+            <label for="productBatch">Batch No.:</label>
+            <input type="text" id="productBatch" placeholder="Optional">
+          </div>
+
+          <div>
+            <label for="productExpiry">Expiry Date:</label>
+            <input type="date" id="productExpiry">
+          </div>
+
+          <div class="grid-full" style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px; padding-top:12px; border-top:1px solid #e5e9ec;">
+            <button type="button" class="btn-secondary" onclick="closeForm()">Cancel</button>
+            <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Camera Modal (moved outside #content to persist) -->
+    <div id="cameraModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h2>Capture Product Photo</h2>
+        <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+          <video id="cameraStream" autoplay playsinline style="max-width:100%; background:#000; border-radius:8px;"></video>
+          <canvas id="cameraCanvas" style="max-width:100%; display:block;"></canvas>
+          <div id="scanStatus" class="muted" style="min-height: 20px;"></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" id="btnCapturePhoto" class="btn">Capture</button>
+            <button type="button" id="btnRetakePhoto" class="btn">Retake</button>
+            <button type="button" id="btnUsePhoto" class="btn">Use Photo</button>
+            <button type="button" class="btn cancel" onclick="closeCameraModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load Scripts -->
+   <script src="js/translations.js"></script>
+   <script src="js/dataManager.js"></script>
+   <script src="js/navigation.js"></script>
+   <!-- Tesseract.js for on-device OCR -->
+   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="js/AddProduct.js"></script>
+    <script>
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Verify authenticated shopkeeper session with server
+            const token = localStorage.getItem('auth_token');
+            const isLoggedIn = localStorage.getItem('userLoggedIn') === 'true';
+            if (!token || !isLoggedIn) {
+                window.location.replace('shopkeeper-login.html');
+                return;
+            }
+            try {
+                const meRes = await window.apiFetch('/api/auth/me');
+                if (!meRes.ok) {
+                    localStorage.removeItem('auth_token');
+                    localStorage.setItem('userLoggedIn', 'false');
+                    window.location.replace('shopkeeper-login.html');
+                    return;
+                }
+                const meData = await meRes.json();
+                if (meData.user && meData.user.role === 'customer') {
+                    window.location.replace('customer.html');
+                    return;
+                }
+                if (meData.user) {
+                    localStorage.setItem('userRole', meData.user.role);
+                    if (meData.user.name) localStorage.setItem('userFullName', meData.user.name);
+                    if (meData.user.email) localStorage.setItem('userEmail', meData.user.email);
+                    if (meData.user.upiId) localStorage.setItem('userUpiId', meData.user.upiId);
+                    if (meData.user.storeName) localStorage.setItem('storeName', meData.user.storeName);
+                    if (meData.user.pincode) localStorage.setItem('storePincode', meData.user.pincode);
+                    if (meData.user.gstin) localStorage.setItem('storeGstin', meData.user.gstin);
+                    localStorage.setItem('storeIsOpen', meData.user.isOpen ? 'true' : 'false');
+                    if (meData.user.openHours) localStorage.setItem('storeOpenHours', meData.user.openHours);
+
+                    // Cashier role UI guard: hide profit-loss tab
+                    if (meData.user.role === 'cashier') {
+                        const plFooter = document.getElementById('footer-profit-loss');
+                        if (plFooter) plFooter.style.display = 'none';
+                    }
+                }
+            } catch (_) {
+                // Keep operating with local token if server temporarily offline
+            }
+
+            // Register PWA Service Worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
+
+            // Start with home page, then sync authoritative SQLite data
+            navManager.navigate('home');
+            window.dataManager.syncFromServer().then(() => {
+                if (navManager.currentPage) navManager.navigate(navManager.currentPage);
+            });
+            
+            // Apply translations
+            const userLang = localStorage.getItem("appLanguage") || "en";
+            applyTranslations(userLang);
+
+            // Profile UI setup
+            const fullName = (localStorage.getItem('userFullName') || 'Guest User').trim();
+            const rawFirst = fullName.includes('@') ? fullName.split('@')[0] : fullName.split(/[\s]+/)[0];
+            const firstName = rawFirst || 'Guest';
+            const email = localStorage.getItem('userEmail') || 'guest@example.com';
+            const avatarUrl = (localStorage.getItem('userAvatar') === 'logo3.png' ? 'images/logo3.png' : localStorage.getItem('userAvatar')) || 'images/logo3.png';
+            const upiId = localStorage.getItem('userUpiId') || '';
+
+            const greetingEl = document.getElementById('userGreeting');
+            const headerAvatar = document.getElementById('headerAvatar');
+            const menu = document.getElementById('profileMenu');
+            const menuAvatar = document.getElementById('menuAvatar');
+            const menuName = document.getElementById('menuName');
+            const menuEmail = document.getElementById('menuEmail');
+
+            if (greetingEl) greetingEl.textContent = `Hello, ${firstName}`;
+            if (headerAvatar) headerAvatar.src = avatarUrl;
+            if (menuAvatar) menuAvatar.src = avatarUrl;
+            if (menuName) menuName.textContent = fullName;
+            if (menuEmail) menuEmail.textContent = email;
+
+            // Toggle menu
+            function closeMenu() { menu.classList.remove('show'); menu.setAttribute('aria-hidden','true'); }
+            function openMenu() { menu.classList.add('show'); menu.setAttribute('aria-hidden','false'); }
+            headerAvatar?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (menu.classList.contains('show')) closeMenu(); else openMenu();
+            });
+
+        // ===== Profile Modal Logic =====
+        function openProfileModal() {
+            const modal = document.getElementById('profileModal');
+            const fullName = (localStorage.getItem('userFullName') || 'Guest User').trim();
+            const email = localStorage.getItem('userEmail') || 'guest@example.com';
+            const avatarUrl = (localStorage.getItem('userAvatar') === 'logo3.png' ? 'images/logo3.png' : localStorage.getItem('userAvatar')) || 'images/logo3.png';
+            const upiId = localStorage.getItem('userUpiId') || '';
+
+            document.getElementById('editFullName').value = fullName;
+            document.getElementById('editEmail').value = email;
+            document.getElementById('editAvatarPreview').src = avatarUrl;
+            const upiInput = document.getElementById('editUpiId');
+            if (upiInput) upiInput.value = upiId;
+            const snInput = document.getElementById('editStoreName');
+            if (snInput) snInput.value = localStorage.getItem('storeName') || '';
+            const pinInput = document.getElementById('editPincode');
+            if (pinInput) pinInput.value = localStorage.getItem('storePincode') || '';
+            const gstInput = document.getElementById('editGstin');
+            if (gstInput) gstInput.value = localStorage.getItem('storeGstin') || '';
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden','false');
+        }
+
+        function closeProfileModal() {
+            const modal = document.getElementById('profileModal');
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden','true');
+        }
+
+        // Bind modal controls
+        document.getElementById('btnCancelEdit')?.addEventListener('click', closeProfileModal);
+
+        // Avatar file change preview and store temporary dataURL
+        let pendingAvatarDataUrl = null;
+        document.getElementById('editAvatar')?.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingAvatarDataUrl = reader.result;
+                document.getElementById('editAvatarPreview').src = pendingAvatarDataUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Save profile
+        document.getElementById('btnSaveProfile')?.addEventListener('click', async () => {
+            const newFullName = document.getElementById('editFullName').value.trim() || 'Guest User';
+            const newEmail = document.getElementById('editEmail').value.trim() || 'guest@example.com';
+            const newUpi = (document.getElementById('editUpiId')?.value || '').trim();
+            const newStore = (document.getElementById('editStoreName')?.value || '').trim();
+            const newPincode = (document.getElementById('editPincode')?.value || '').trim();
+            const newGstin = (document.getElementById('editGstin')?.value || '').trim().toUpperCase();
+            localStorage.setItem('userFullName', newFullName);
+            localStorage.setItem('userEmail', newEmail);
+            if (newUpi) localStorage.setItem('userUpiId', newUpi); else localStorage.removeItem('userUpiId');
+            if (newStore) localStorage.setItem('storeName', newStore);
+            if (newPincode) localStorage.setItem('storePincode', newPincode);
+            if (newGstin) localStorage.setItem('storeGstin', newGstin);
+            if (pendingAvatarDataUrl) {
+                localStorage.setItem('userAvatar', pendingAvatarDataUrl);
+            }
+            // Persist profile updates to SQLite
+            try {
+                await window.apiFetch('/api/auth/profile', {
+                    method: 'PUT',
+                    body: JSON.stringify({ name: newFullName, email: newEmail, upiId: newUpi, storeName: newStore, pincode: newPincode, gstin: newGstin })
+                });
+            } catch (_) {}
+            // Update header UI
+            const firstName = (newFullName.includes('@') ? newFullName.split('@')[0] : newFullName.split(/[\s]+/)[0]) || 'Guest';
+            const avatar = (localStorage.getItem('userAvatar') === 'logo3.png' ? 'images/logo3.png' : localStorage.getItem('userAvatar')) || 'images/logo3.png';
+            const greetingEl = document.getElementById('userGreeting');
+            const headerAvatar = document.getElementById('headerAvatar');
+            const menuAvatar = document.getElementById('menuAvatar');
+            const menuName = document.getElementById('menuName');
+            const menuEmail = document.getElementById('menuEmail');
+            if (greetingEl) greetingEl.textContent = `Hello, ${firstName}`;
+            if (headerAvatar) headerAvatar.src = avatar;
+            if (menuAvatar) menuAvatar.src = avatar;
+            if (menuName) menuName.textContent = newFullName;
+            if (menuEmail) menuEmail.textContent = newEmail;
+            // reset temp
+            pendingAvatarDataUrl = null;
+            closeProfileModal();
+        });
+            // Close on outside click
+            document.addEventListener('click', (e) => {
+                if (!menu.contains(e.target) && e.target !== headerAvatar) closeMenu();
+            });
+
+            // Actions
+            // Open profile edit modal
+            document.getElementById('btnEditProfile')?.addEventListener('click', () => {
+                openProfileModal();
+            });
+            document.getElementById('btnViewProfile')?.addEventListener('click', () => {
+                closeMenu();
+                openProfileModal();
+            });
+            document.getElementById('btnChangeLanguage')?.addEventListener('click', () => {
+                window.location.href = 'language.html';
+            });
+            document.getElementById('btnLogout')?.addEventListener('click', async () => {
+                try { await window.apiFetch('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+                localStorage.removeItem('auth_token');
+                localStorage.setItem('userLoggedIn', 'false');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userSession');
+                window.location.replace('index.html');
+            });
+        });
+
+        // Legacy function for search (will be updated)
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-input').value;
+            // This will be handled by the navigation manager
+        }
+        
+        // Translation function
+        function applyTranslations(lang) {
+            if (!translations[lang]) return;
+            const t = translations[lang];
+            
+            // Header navigation by ID
+            const setNavText = (id, text) => {
+                const el = document.querySelector(`#${id} p b`);
+                if (el && text) el.textContent = text;
+            };
+
+            setNavText("nav-home", t.home || "Home");
+            setNavText("nav-dashboard", t.dashboard || "Dashboard");
+            setNavText("nav-inventory", t.inventory || "Inventory");
+            setNavText("nav-orders", lang === 'hi' ? 'ऑर्डर' : (lang === 'mr' ? 'ऑर्डर' : 'Orders'));
+            setNavText("nav-settings", "Settings");
+
+            // Footer navigation by ID
+            setNavText("footer-make-bill", t.makeBill || "Make Bill");
+            setNavText("footer-pay-later", t.payLaterList || "Pay Later List");
+            setNavText("footer-add-product", t.addProducts || "Add Products");
+            setNavText("footer-orders", lang === 'hi' ? 'ऑर्डर' : (lang === 'mr' ? 'ऑर्डर' : 'Orders'));
+            setNavText("footer-profit-loss", t.profitLoss || "Profit Loss");
+            setNavText("footer-accounts", t.accounts || "Accounts");
+
+            // Search input
+            const searchInput = document.getElementById("search-input");
+            if (searchInput) {
+                searchInput.placeholder = t.searchPlaceholder || "Search products by name...";
+            }
+        }
+    </script>
+</body>
+
+</html>

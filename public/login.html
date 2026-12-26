@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyDukaan - Login</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <main class="login-wrapper">
+    <form class="login-form" aria-label="Login form" onsubmit="validateLogin(event)" autocomplete="off">
+      <img src="images/logo3.png" alt="DailyDukaan Logo" class="logo" />
+
+      <!-- Role Selector Tabs -->
+      <div class="role-tabs" role="tablist">
+        <button type="button" id="tabCustomer" class="role-tab active" role="tab" aria-selected="true" onclick="selectRole('customer')">
+          <i class="fas fa-shopping-bag"></i> Customer
+        </button>
+        <button type="button" id="tabOwner" class="role-tab" role="tab" aria-selected="false" onclick="selectRole('owner')">
+          <i class="fas fa-store"></i> Shop Owner
+        </button>
+      </div>
+
+      <h1 id="welcome-text">Customer Login</h1>
+      <p id="role-desc" class="role-description">Order fresh groceries & daily essentials from your trusted dukaan</p>
+
+      <label for="username" id="username-label">Username / Mobile / Email</label>
+      <input type="text" id="username" name="login_user" placeholder="Enter username or email" required autocomplete="username" />
+
+      <label for="password" id="password-label">Password</label>
+      <input type="password" id="password" name="login_pass" placeholder="Enter password" required autocomplete="current-password" />
+
+      <button type="submit" id="login-button">Log In as Customer</button>
+
+      <button type="button" id="demo-login-button" onclick="handleDemoLogin()" style="width: 100%; padding: 0.78rem; background-color: #fff; border: 2px solid #2e8b57; border-radius: 8px; color: #2e8b57; font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 0.65rem; transition: all 0.2s ease;">
+        <i class="fas fa-bolt"></i> Try Demo Account
+      </button>
+      
+      <p id="error-message" class="error"></p>
+
+      <p class="signup-text">
+        <span id="signup-prompt">Don't have an account?</span> 
+        <a href="signup.html?role=customer" id="signup-link">Sign up as Customer</a>
+      </p>
+    </form>
+  </main>
+
+  <script src="js/translations.js"></script>
+  <script>
+    let currentRole = 'customer';
+
+    // Parse URL parameter to preselect role
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRole = urlParams.get('role');
+    if (initialRole === 'owner') {
+      currentRole = 'owner';
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      const tabCustomer = document.getElementById("tabCustomer");
+      const tabOwner = document.getElementById("tabOwner");
+      const welcomeText = document.getElementById("welcome-text");
+      const roleDesc = document.getElementById("role-desc");
+      const loginButton = document.getElementById("login-button");
+      const signupLink = document.getElementById("signup-link");
+      const usernameInput = document.getElementById("username");
+      const errorMsg = document.getElementById("error-message");
+      errorMsg.textContent = "";
+
+      if (role === 'customer') {
+        tabCustomer.classList.add("active");
+        tabCustomer.setAttribute("aria-selected", "true");
+        tabOwner.classList.remove("active");
+        tabOwner.setAttribute("aria-selected", "false");
+        welcomeText.textContent = "Customer Login";
+        roleDesc.textContent = "Order fresh groceries & daily essentials from your trusted dukaan";
+        loginButton.innerHTML = '<i class="fas fa-shopping-bag"></i> Log In as Customer';
+        signupLink.textContent = "Sign up as Customer";
+        signupLink.href = "signup.html?role=customer";
+        usernameInput.placeholder = "Enter username, mobile, or email";
+      } else {
+        tabOwner.classList.add("active");
+        tabOwner.setAttribute("aria-selected", "true");
+        tabCustomer.classList.remove("active");
+        tabCustomer.setAttribute("aria-selected", "false");
+        welcomeText.textContent = "Shop Owner Login";
+        roleDesc.textContent = "Manage store inventory, quick billing, khata & sales analytics";
+        loginButton.innerHTML = '<i class="fas fa-store"></i> Log In as Shop Owner';
+        signupLink.textContent = "Sign up as Shop Owner";
+        signupLink.href = "signup.html?role=owner";
+        usernameInput.placeholder = "Enter store username or email";
+      }
+    }
+
+    // Apply translations if needed
+    const userLang = localStorage.getItem("appLanguage") || "en";
+    if (typeof translations !== 'undefined' && translations[userLang]) {
+      const t = translations[userLang];
+      const usernameLabel = document.getElementById("username-label");
+      const passwordLabel = document.getElementById("password-label");
+      if (t.username && usernameLabel) usernameLabel.textContent = t.username;
+      if (t.password && passwordLabel) passwordLabel.textContent = t.password;
+    }
+
+    // Initialize UI on load
+    selectRole(currentRole);
+
+    async function validateLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errorMessage = document.getElementById("error-message");
+      errorMessage.textContent = "";
+
+      if (username.length < 3) {
+        errorMessage.textContent = "Username or email must be at least 3 characters.";
+        return;
+      }
+      if (password.length < 6) {
+        errorMessage.textContent = "Password must be at least 6 characters.";
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: username, password, role: currentRole })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMessage.textContent = data.error || 'Invalid credentials. Please verify and try again.';
+          return;
+        }
+
+        // Store auth and user information
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', data.user.role || currentRole);
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || username);
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', (data.user.name || data.user.username || username));
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        localStorage.setItem('storeName', data.user.storeName || 'DailyDukaan');
+
+        // Role-based redirection
+        if (data.user.role === 'customer' || currentRole === 'customer') {
+          window.location.href = 'customer.html';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (err) {
+        console.error('Login error:', err);
+        errorMessage.textContent = 'Network error or server unreachable. Please try again.';
+      }
+    }
+
+    async function handleDemoLogin() {
+      const errorMessage = document.getElementById("error-message");
+      const btn = document.getElementById("demo-login-button");
+      errorMessage.textContent = "";
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering Demo...';
+        const res = await fetch('/api/auth/demo-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: currentRole })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorMessage.textContent = data.error || 'Demo login failed. Please try again.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Account';
+          return;
+        }
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', data.user.role || currentRole);
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || '');
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', data.user.name || data.user.username || 'Demo User');
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        if (data.user.storeName) localStorage.setItem('storeName', data.user.storeName);
+        if (data.user.role === 'customer' || currentRole === 'customer') {
+          window.location.href = 'customer.html';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (err) {
+        console.error('Demo login error:', err);
+        errorMessage.textContent = 'Network error or server unreachable. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Account';
+      }
+    }
+
+    // Redirect already logged in users
+    window.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = localStorage.getItem("userLoggedIn") === "true";
+      if (isLoggedIn) {
+        const role = localStorage.getItem("userRole");
+        if (role === 'customer') {
+          window.location.href = "customer.html";
+        } else {
+          window.location.href = "dashboard.html";
+        }
+      }
+    });
+  </script>
+</body>
+</html>

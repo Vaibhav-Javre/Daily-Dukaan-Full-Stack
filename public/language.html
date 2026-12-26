@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Choose Language</title>
+  <!-- Use the same styles as the login page for consistent look -->
+  <link rel="stylesheet" href="css/login.css" />
+  <style>
+    /* Language page size tweaks to avoid overlap and reduce overall size */
+    .login-wrapper { padding: 12px; }
+    .login-wrapper .login-form {
+      max-width: 360px;
+      padding: 2rem 1.5rem;
+    }
+    .login-form .logo { max-width: 180px; }
+    .login-form h1 { font-size: 1.8rem; margin-bottom: 1.25rem; }
+    .language-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .language-options button {
+      width: auto !important; /* override login.css width:100% */
+      display: inline-block;
+      padding: 0.6rem 1rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+    }
+    @media (max-width: 480px) {
+      .login-wrapper .login-form { max-width: 92%; padding: 1.5rem 1rem; }
+      .login-form .logo { max-width: 150px; }
+      .language-options { gap: 8px; }
+      .language-options button { padding: 0.55rem 0.9rem; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <div class="login-form" aria-label="Language selection">
+      <img src="images/logo3.png" alt="Company Logo" class="logo" />
+      <h1>Choose Your Language</h1>
+      <div class="language-options">
+        <button onclick="setLanguage('en')">English</button>
+        <button onclick="setLanguage('hi')">हिंदी</button>
+        <button onclick="setLanguage('mr')">मराठी</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    function setLanguage(lang) {
+      // Save selected language in localStorage
+      localStorage.setItem("appLanguage", lang);
+
+      // Redirect to designated portal
+      const targetRole = localStorage.getItem("targetRole") || "owner";
+      localStorage.removeItem("targetRole");
+      if (targetRole === 'customer') {
+        window.location.href = "customer-login.html";
+      } else {
+        window.location.href = "shopkeeper-login.html";
+      }
+    }
+  </script>
+</body>
+</html>

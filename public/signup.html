@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyDukaan - Sign Up</title>
+  <link rel="stylesheet" href="css/signup.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <main class="signup-wrapper">
+    <form class="signup-form" aria-label="Signup form" onsubmit="validateSignup(event)">
+      <img src="images/logo3.png" alt="DailyDukaan Logo" class="logo" />
+
+      <!-- Role Selector Tabs -->
+      <div class="role-tabs" role="tablist">
+        <button type="button" id="tabCustomer" class="role-tab active" role="tab" aria-selected="true" onclick="selectRole('customer')">
+          <i class="fas fa-shopping-bag"></i> Customer
+        </button>
+        <button type="button" id="tabOwner" class="role-tab" role="tab" aria-selected="false" onclick="selectRole('owner')">
+          <i class="fas fa-store"></i> Shop Owner
+        </button>
+      </div>
+
+      <h1 id="signup-title">Customer Sign Up</h1>
+      <p id="role-desc" class="role-description">Create an account to order daily essentials delivered to your doorstep</p>
+
+      <div class="form-grid">
+        <div class="form-group" id="group-name">
+          <label for="new-fullname" id="fullname-label">Full Name</label>
+          <input type="text" id="new-fullname" placeholder="Enter your full name" required autocomplete="name" />
+        </div>
+
+        <div class="form-group" id="group-phone">
+          <label for="new-phone" id="phone-label">Mobile Number</label>
+          <input type="tel" id="new-phone" placeholder="e.g. 9876543210" required autocomplete="tel" />
+        </div>
+
+        <!-- Shop Owner specific field: Store Name -->
+        <div class="form-group full" id="group-storename" style="display: none;">
+          <label for="new-storename">Dukaan / Store Name</label>
+          <input type="text" id="new-storename" placeholder="e.g. Gupta DailyDukaan & Kirana" />
+        </div>
+
+        <div class="form-group">
+          <label for="new-username" id="username-label">Username</label>
+          <input type="text" id="new-username" placeholder="Choose a username" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="new-email" id="email-label">Email</label>
+          <input type="email" id="new-email" placeholder="name@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group full">
+          <label for="new-address" id="address-label">Delivery Address / Neighborhood</label>
+          <textarea id="new-address" rows="2" placeholder="House/Flat No., Street, Landmark, Area"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="new-password" id="password-label">Password</label>
+          <input type="password" id="new-password" placeholder="At least 6 characters" required autocomplete="new-password" />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password" id="confirm-label">Confirm Password</label>
+          <input type="password" id="confirm-password" placeholder="Confirm password" required autocomplete="new-password" />
+        </div>
+      </div>
+
+      <button type="submit" id="signup-button">
+        <i class="fas fa-user-plus"></i> Create Customer Account
+      </button>
+
+      <p id="signup-error" class="error"></p>
+
+      <p class="login-text">
+        <span id="login-prompt">Already have an account?</span>
+        <a href="login.html?role=customer" id="login-link">Log In as Customer</a>
+      </p>
+    </form>
+  </main>
+
+  <script src="js/translations.js"></script>
+  <script>
+    let currentRole = 'customer';
+
+    // Parse URL parameter to preselect role
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRole = urlParams.get('role');
+    if (initialRole === 'owner') {
+      currentRole = 'owner';
+    }
+
+    function selectRole(role) {
+      currentRole = role;
+      const tabCustomer = document.getElementById("tabCustomer");
+      const tabOwner = document.getElementById("tabOwner");
+      const signupTitle = document.getElementById("signup-title");
+      const roleDesc = document.getElementById("role-desc");
+      const storeGroup = document.getElementById("group-storename");
+      const addressLabel = document.getElementById("address-label");
+      const addressInput = document.getElementById("new-address");
+      const signupButton = document.getElementById("signup-button");
+      const loginLink = document.getElementById("login-link");
+      const errorMsg = document.getElementById("signup-error");
+      errorMsg.textContent = "";
+
+      if (role === 'customer') {
+        tabCustomer.classList.add("active");
+        tabCustomer.setAttribute("aria-selected", "true");
+        tabOwner.classList.remove("active");
+        tabOwner.setAttribute("aria-selected", "false");
+        signupTitle.textContent = "Customer Sign Up";
+        roleDesc.textContent = "Create an account to order daily essentials delivered to your doorstep";
+        storeGroup.style.display = "none";
+        addressLabel.textContent = "Delivery Address / Area";
+        addressInput.placeholder = "House/Flat No., Street, Landmark, Area";
+        signupButton.innerHTML = '<i class="fas fa-shopping-bag"></i> Create Customer Account';
+        loginLink.textContent = "Log In as Customer";
+        loginLink.href = "login.html?role=customer";
+      } else {
+        tabOwner.classList.add("active");
+        tabOwner.setAttribute("aria-selected", "true");
+        tabCustomer.classList.remove("active");
+        tabCustomer.setAttribute("aria-selected", "false");
+        signupTitle.textContent = "Shop Owner Registration";
+        roleDesc.textContent = "Register your store to manage inventory, instant billing & customer khata";
+        storeGroup.style.display = "block";
+        addressLabel.textContent = "Store Address & Location";
+        addressInput.placeholder = "Shop No., Market / Road, City, Pincode";
+        signupButton.innerHTML = '<i class="fas fa-store"></i> Register My Dukaan';
+        loginLink.textContent = "Log In as Shop Owner";
+        loginLink.href = "login.html?role=owner";
+      }
+    }
+
+    // Initialize UI
+    selectRole(currentRole);
+
+    async function validateSignup(event) {
+      event.preventDefault();
+
+      const fullName = document.getElementById("new-fullname").value.trim();
+      const phone = document.getElementById("new-phone").value.trim();
+      const storeName = document.getElementById("new-storename") ? document.getElementById("new-storename").value.trim() : '';
+      const username = document.getElementById("new-username").value.trim();
+      const email = document.getElementById("new-email").value.trim();
+      const address = document.getElementById("new-address").value.trim();
+      const password = document.getElementById("new-password").value.trim();
+      const confirmPassword = document.getElementById("confirm-password").value.trim();
+      const errorMessage = document.getElementById("signup-error");
+
+      errorMessage.textContent = "";
+
+      if (username.length < 3) {
+        errorMessage.textContent = "Username must be at least 3 characters long.";
+        return;
+      }
+
+      if (!email.includes("@") || !email.includes(".")) {
+        errorMessage.textContent = "Please enter a valid email address.";
+        return;
+      }
+
+      if (password.length < 6) {
+        errorMessage.textContent = "Password must be at least 6 characters long.";
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorMessage.textContent = "Passwords do not match.";
+        return;
+      }
+
+      if (currentRole === 'owner' && !storeName) {
+        errorMessage.textContent = "Please enter your Store / Dukaan Name.";
+        return;
+      }
+
+      try {
+        const payload = {
+          role: currentRole,
+          name: fullName,
+          phone,
+          storeName: currentRole === 'owner' ? storeName : null,
+          username,
+          email,
+          address,
+          password
+        };
+
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMessage.textContent = data.error || 'Signup failed. Please try again.';
+          return;
+        }
+
+        // Store auth and user information
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', data.user.role || currentRole);
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || username);
+        localStorage.setItem('userEmail', data.user.email || email);
+        localStorage.setItem('userFullName', data.user.name || fullName);
+        localStorage.setItem('userPhone', data.user.phone || phone);
+        localStorage.setItem('userAddress', data.user.address || address);
+        if (data.user.storeName) {
+          localStorage.setItem('storeName', data.user.storeName);
+        }
+
+        // Direct user to appropriate screen
+        if (currentRole === 'customer') {
+          window.location.href = 'customer.html';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (err) {
+        console.error('Signup error:', err);
+        errorMessage.textContent = 'Network error or server unreachable. Please try again.';
+      }
+    }
+  </script>
+</body>
+</html>

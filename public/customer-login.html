@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyDukaan - Customer Login</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .cust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: #2e8b57;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 1.2rem;
+      border: 1px solid #c8e6c9;
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #888;
+    }
+    .input-wrap {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <form class="login-form" aria-label="Customer Login" onsubmit="handleCustomerLogin(event)" autocomplete="off">
+      <img src="images/logo3.png" alt="DailyDukaan Logo" class="logo" />
+
+      <div style="text-align: center;">
+        <span class="cust-badge">
+          <i class="fas fa-shopping-bag"></i> Customer Portal
+        </span>
+      </div>
+
+      <h1 style="font-size: 1.8rem; margin-bottom: 0.4rem;">Customer Sign In</h1>
+      <p style="text-align: center; color: #666; font-size: 0.88rem; margin-bottom: 1.4rem;">
+        Order groceries & essentials from your trusted neighborhood store
+      </p>
+
+      <label for="cust-identifier">Username, Mobile or Email</label>
+      <input type="text" id="cust-identifier" name="cust_user" placeholder="Enter username, mobile, or email" required autocomplete="username" />
+
+      <label for="cust-password">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="cust-password" name="cust_pass" placeholder="Enter your password" required autocomplete="current-password" />
+        <i class="fas fa-eye toggle-pass" onclick="togglePassVisibility()"></i>
+      </div>
+
+      <button type="submit" id="cust-login-btn">
+        <i class="fas fa-shopping-bag"></i> Sign In as Customer
+      </button>
+
+      <button type="button" id="cust-demo-btn" onclick="handleCustomerDemoLogin()" style="width: 100%; padding: 0.78rem; background-color: #fff; border: 2px solid #2e8b57; border-radius: 8px; color: #2e8b57; font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 0.65rem; transition: all 0.2s ease;">
+        <i class="fas fa-bolt"></i> Try Demo Customer
+      </button>
+
+      <p id="error-message" class="error"></p>
+
+      <p class="signup-text">
+        <span>New to DailyDukaan?</span><br />
+        <a href="customer-signup.html" style="font-weight: 700; color: #2e8b57;">
+          <i class="fas fa-user-plus"></i> Create Customer Account
+        </a>
+      </p>
+
+      <div style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0; text-align: center;">
+        <span style="font-size: 0.85rem; color: #888;">Are you a store owner?</span><br />
+        <a href="shopkeeper-login.html" style="font-size: 0.88rem; color: #ff9900; font-weight: 600; text-decoration: none;">
+          <i class="fas fa-store"></i> Shopkeeper Portal Sign In
+        </a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    function togglePassVisibility() {
+      const p = document.getElementById("cust-password");
+      const icon = document.querySelector(".toggle-pass");
+      if (p.type === "password") {
+        p.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+      } else {
+        p.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+      }
+    }
+
+    async function handleCustomerLogin(event) {
+      event.preventDefault();
+      const identifier = document.getElementById("cust-identifier").value.trim();
+      const password = document.getElementById("cust-password").value.trim();
+      const errorMsg = document.getElementById("error-message");
+      const btn = document.getElementById("cust-login-btn");
+      errorMsg.textContent = "";
+
+      if (identifier.length < 3) {
+        errorMsg.textContent = "Please enter a valid identifier.";
+        return;
+      }
+      if (password.length < 6) {
+        errorMsg.textContent = "Password must be at least 6 characters long.";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, role: 'customer' })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Invalid credentials. Please verify your details.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Sign In as Customer';
+          return;
+        }
+
+        // Store customer profile and token
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', 'customer');
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || identifier);
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', (data.user.name || data.user.username || identifier));
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+
+        // Redirect to Customer Storefront
+        window.location.href = 'customer.html';
+      } catch (err) {
+        console.error('Customer login error:', err);
+        errorMsg.textContent = 'Server unreachable. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Sign In as Customer';
+      }
+    }
+
+    async function handleCustomerDemoLogin() {
+      const errorMsg = document.getElementById("error-message");
+      const btn = document.getElementById("cust-demo-btn");
+      errorMsg.textContent = "";
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering Demo...';
+        const res = await fetch('/api/auth/demo-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'customer' })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Demo login failed. Please try again.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Customer';
+          return;
+        }
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', data.user.role || 'customer');
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || 'demo_customer');
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', data.user.name || 'Demo Customer');
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        window.location.href = 'customer.html';
+      } catch (err) {
+        console.error('Customer demo login error:', err);
+        errorMsg.textContent = 'Server unreachable. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Customer';
+      }
+    }
+
+    // Auto-redirect if already logged in as customer
+    window.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = localStorage.getItem("userLoggedIn") === "true";
+      const role = localStorage.getItem("userRole");
+      if (isLoggedIn && role === "customer") {
+        window.location.href = "customer.html";
+      }
+    });
+  </script>
+</body>
+</html>

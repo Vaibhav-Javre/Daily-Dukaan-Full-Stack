@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyDukaan - Customer Sign Up</title>
+  <link rel="stylesheet" href="css/signup.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .cust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: #2e8b57;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 1.2rem;
+      border: 1px solid #c8e6c9;
+    }
+  </style>
+</head>
+<body>
+  <main class="signup-wrapper">
+    <form class="signup-form" aria-label="Customer Sign Up" onsubmit="handleCustomerSignup(event)">
+      <img src="images/logo3.png" alt="DailyDukaan Logo" class="logo" />
+
+      <div style="text-align: center;">
+        <span class="cust-badge">
+          <i class="fas fa-shopping-bag"></i> Customer Portal
+        </span>
+      </div>
+
+      <h1 style="font-size: 1.8rem; margin-bottom: 0.4rem;">Customer Sign Up</h1>
+      <p style="text-align: center; color: #666; font-size: 0.88rem; margin-bottom: 1.4rem;">
+        Get fresh groceries delivered to your door in 15-30 minutes
+      </p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="cust-fullname">Full Name *</label>
+          <input type="text" id="cust-fullname" placeholder="e.g. Rahul Sharma" required autocomplete="name" />
+        </div>
+
+        <div class="form-group">
+          <label for="cust-phone">Mobile Number *</label>
+          <input type="tel" id="cust-phone" placeholder="e.g. 9876543210" required autocomplete="tel" />
+        </div>
+
+        <div class="form-group">
+          <label for="cust-username">Username *</label>
+          <input type="text" id="cust-username" placeholder="Choose username" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="cust-email">Email Address *</label>
+          <input type="email" id="cust-email" placeholder="name@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group full">
+          <label for="cust-address">Delivery Address / Landmark *</label>
+          <textarea id="cust-address" rows="2" placeholder="House/Flat No., Street, Landmark, Area" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="cust-password">Password *</label>
+          <input type="password" id="cust-password" placeholder="At least 6 characters" required autocomplete="new-password" />
+        </div>
+
+        <div class="form-group">
+          <label for="cust-confirm-password">Confirm Password *</label>
+          <input type="password" id="cust-confirm-password" placeholder="Confirm password" required autocomplete="new-password" />
+        </div>
+      </div>
+
+      <button type="submit" id="btn-cust-signup">
+        <i class="fas fa-shopping-bag"></i> Create Customer Account
+      </button>
+
+      <p id="signup-error" class="error"></p>
+
+      <p class="login-text">
+        <span>Already have an account?</span><br />
+        <a href="customer-login.html" style="font-weight: 700; color: #2e8b57;">
+          <i class="fas fa-sign-in-alt"></i> Sign In to Customer Portal
+        </a>
+      </p>
+
+      <div style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0; text-align: center;">
+        <span style="font-size: 0.85rem; color: #888;">Are you a store owner?</span><br />
+        <a href="shopkeeper-signup.html" style="font-size: 0.88rem; color: #ff9900; font-weight: 600; text-decoration: none;">
+          <i class="fas fa-store"></i> Register Your Dukaan
+        </a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    async function handleCustomerSignup(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("cust-fullname").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const username = document.getElementById("cust-username").value.trim();
+      const email = document.getElementById("cust-email").value.trim();
+      const address = document.getElementById("cust-address").value.trim();
+      const password = document.getElementById("cust-password").value.trim();
+      const confirmPassword = document.getElementById("cust-confirm-password").value.trim();
+      const errorMsg = document.getElementById("signup-error");
+      const btn = document.getElementById("btn-cust-signup");
+
+      errorMsg.textContent = "";
+
+      if (username.length < 3) {
+        errorMsg.textContent = "Username must be at least 3 characters long.";
+        return;
+      }
+      if (!email.includes("@") || !email.includes(".")) {
+        errorMsg.textContent = "Please enter a valid email address.";
+        return;
+      }
+      if (password.length < 6) {
+        errorMsg.textContent = "Password must be at least 6 characters long.";
+        return;
+      }
+      if (password !== confirmPassword) {
+        errorMsg.textContent = "Passwords do not match.";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+
+        const payload = {
+          role: 'customer',
+          name,
+          phone,
+          username,
+          email,
+          address,
+          password
+        };
+
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Signup failed. Please try again.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Create Customer Account';
+          return;
+        }
+
+        // Store auth and user information
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', 'customer');
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || username);
+        localStorage.setItem('userEmail', data.user.email || email);
+        localStorage.setItem('userFullName', data.user.name || name);
+        localStorage.setItem('userPhone', data.user.phone || phone);
+        localStorage.setItem('userAddress', data.user.address || address);
+
+        // Redirect to Customer Storefront
+        window.location.href = 'customer.html';
+      } catch (err) {
+        console.error('Signup error:', err);
+        errorMsg.textContent = 'Server is unreachable. Please try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Create Customer Account';
+      }
+    }
+  </script>
+</body>
+</html>

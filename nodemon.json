@@ -1,0 +1,14 @@
+{
+  "watch": [
+    "backend/**/*.js"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "backend/app.db",
+    "backend/schema.sql",
+    "backend/.env",
+    "**/*.sqlite",
+    "**/*.db"
+  ],
+  "exec": "node backend/server.js"
+}

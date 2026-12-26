@@ -1,0 +1,239 @@
+/* General body and container styling */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Soft, light green background */
+  background-color: #f0fff0;
+  color: #333;
+  overflow-y: auto;
+  position: relative;
+  padding: 30px 10px;
+  box-sizing: border-box;
+}
+
+/* Faint background pattern/image */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* A subtle pattern of fruits/vegetables or a faint texture */
+  background-image: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="%23e0e0e0" opacity=".3"><path d="M50 0 L100 100 L0 100 Z" /><circle cx="20" cy="50" r="10" /><circle cx="80" cy="50" r="10" /><path d="M25 50 Q50 25 75 50 T25 50 Z" /></svg>');
+  background-size: 200px;
+  animation: backgroundPan 30s linear infinite;
+  z-index: -2;
+}
+
+/* Animations */
+@keyframes backgroundPan {
+  from { background-position: 0 0; }
+  to { background-position: 200px 200px; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Role Selector Tabs */
+.role-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+  background-color: #eef7f0;
+  padding: 5px;
+  border-radius: 10px;
+}
+
+.role-tab {
+  flex: 1;
+  padding: 0.65rem 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #2e8b57;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.role-tab.active {
+  background-color: #2e8b57;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(46, 139, 87, 0.3);
+}
+
+.role-tab:hover:not(.active) {
+  background-color: #dcf2e3;
+}
+
+.role-description {
+  text-align: center;
+  font-size: 0.88rem;
+  color: #666;
+  margin-top: -0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Sign-up form container */
+.signup-wrapper {
+  background: #ffffff; /* Clean, solid white background */
+  padding: 2.2rem 2.5rem;
+  border-radius: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 480px;
+  z-index: 1;
+  animation: fadeIn 0.4s ease-out;
+  transition: transform 0.3s ease;
+  box-sizing: border-box;
+}
+
+.signup-wrapper:hover {
+  transform: translateY(-3px);
+}
+
+/* Logo styling */
+.signup-form .logo {
+  display: block;
+  margin: 0 auto 1rem;
+  max-width: 220px;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.signup-form .logo:hover {
+  transform: scale(1.03);
+}
+
+/* Heading */
+.signup-form h1 {
+  margin-bottom: 0.8rem;
+  /* Fresh green heading color */
+  color: #2e8b57;
+  font-weight: 700;
+  text-align: center;
+  font-size: 1.8rem;
+}
+
+/* Form grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+/* Labels */
+.signup-form label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #444;
+}
+
+/* Input fields */
+.signup-form input, .signup-form textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #f9fbf9;
+  font-size: 0.92rem;
+  font-family: inherit;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  box-sizing: border-box;
+}
+
+.signup-form textarea {
+  resize: vertical;
+  min-height: 55px;
+}
+
+.signup-form input:focus, .signup-form textarea:focus {
+  outline: none;
+  border-color: #2e8b57;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.18);
+}
+
+/* Sign-up button */
+.signup-form button[type="submit"] {
+  width: 100%;
+  padding: 0.85rem;
+  background-color: #2e8b57;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+  margin-top: 0.6rem;
+}
+
+.signup-form button[type="submit"]:hover {
+  background-color: #247346;
+  transform: translateY(-1px);
+}
+
+.signup-form button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+/* Error message */
+.error {
+  color: #d32f2f;
+  font-size: 0.88rem;
+  margin-top: 0.8rem;
+  text-align: center;
+  min-height: 1.2rem;
+}
+
+/* Login text */
+.login-text {
+  margin-top: 1.2rem;
+  font-size: 0.92rem;
+  text-align: center;
+  color: #666;
+}
+
+.login-text a {
+  color: #2e8b57;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 500px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 480px) {
+  .signup-wrapper {
+    padding: 2rem 1.5rem;
+    max-width: 90%;
+  }
+  .signup-form h1 {
+    font-size: 2rem;
+  }
+}

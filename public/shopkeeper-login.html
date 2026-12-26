@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DailyDukaan - Shopkeeper Login</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    .shop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e8f5e9;
+      color: #2e8b57;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 auto 1.2rem;
+      border: 1px solid #c8e6c9;
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #888;
+    }
+    .input-wrap {
+      position: relative;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrapper">
+    <form class="login-form" aria-label="Shopkeeper Login" onsubmit="handleShopkeeperLogin(event)" autocomplete="off">
+      <img src="images/logo3.png" alt="DailyDukaan Logo" class="logo" />
+
+      <div style="text-align: center;">
+        <span class="shop-badge">
+          <i class="fas fa-store"></i> Shopkeeper Portal
+        </span>
+      </div>
+
+      <h1 style="font-size: 1.8rem; margin-bottom: 0.4rem;">Shopkeeper Sign In</h1>
+      <p style="text-align: center; color: #666; font-size: 0.88rem; margin-bottom: 1.4rem;">
+        Access your dukaan dashboard, inventory, billing & customer khata
+      </p>
+
+      <label for="shop-identifier">Store Username or Email</label>
+      <input type="text" id="shop-identifier" name="shop_user" placeholder="e.g. storeowner or owner@example.com" required autocomplete="username" />
+
+      <label for="shop-password">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="shop-password" name="shop_pass" placeholder="Enter your password" required autocomplete="current-password" />
+        <i class="fas fa-eye toggle-pass" onclick="togglePassVisibility()"></i>
+      </div>
+
+      <button type="submit" id="shop-login-btn">
+        <i class="fas fa-store"></i> Sign In to Shop Dashboard
+      </button>
+
+      <button type="button" id="shop-demo-btn" onclick="handleShopkeeperDemoLogin()" style="width: 100%; padding: 0.78rem; background-color: #fff; border: 2px solid #2e8b57; border-radius: 8px; color: #2e8b57; font-size: 0.98rem; font-weight: 700; cursor: pointer; margin-top: 0.65rem; transition: all 0.2s ease;">
+        <i class="fas fa-bolt"></i> Try Demo Shopkeeper
+      </button>
+
+      <p id="error-message" class="error"></p>
+
+      <p class="signup-text">
+        <span>Don't have a store account?</span><br />
+        <a href="shopkeeper-signup.html" style="font-weight: 700; color: #2e8b57;">
+          <i class="fas fa-plus-circle"></i> Register New Dukaan
+        </a>
+      </p>
+
+      <div style="margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed #e2e8f0; text-align: center;">
+        <span style="font-size: 0.85rem; color: #888;">Are you a customer?</span><br />
+        <a href="customer-login.html" style="font-size: 0.88rem; color: #ff9900; font-weight: 600; text-decoration: none;">
+          <i class="fas fa-shopping-bag"></i> Go to Customer Portal
+        </a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    function togglePassVisibility() {
+      const p = document.getElementById("shop-password");
+      const icon = document.querySelector(".toggle-pass");
+      if (p.type === "password") {
+        p.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+      } else {
+        p.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+      }
+    }
+
+    async function handleShopkeeperLogin(event) {
+      event.preventDefault();
+      const identifier = document.getElementById("shop-identifier").value.trim();
+      const password = document.getElementById("shop-password").value.trim();
+      const errorMsg = document.getElementById("error-message");
+      const btn = document.getElementById("shop-login-btn");
+      errorMsg.textContent = "";
+
+      if (identifier.length < 3) {
+        errorMsg.textContent = "Please enter a valid username or email.";
+        return;
+      }
+      if (password.length < 6) {
+        errorMsg.textContent = "Password must be at least 6 characters long.";
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password, role: 'owner' })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Invalid credentials. Please verify your username and password.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-store"></i> Sign In to Shop Dashboard';
+          return;
+        }
+
+        // Store shop owner profile and token
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', 'owner');
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || identifier);
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', (data.user.name || data.user.username || identifier));
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        if (data.user.storeName) {
+          localStorage.setItem('storeName', data.user.storeName);
+        }
+
+        // Redirect to Shop Dashboard
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        console.error('Shopkeeper login error:', err);
+        errorMsg.textContent = 'Server is unreachable. Please check connection and try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-store"></i> Sign In to Shop Dashboard';
+      }
+    }
+
+    async function handleShopkeeperDemoLogin() {
+      const errorMsg = document.getElementById("error-message");
+      const btn = document.getElementById("shop-demo-btn");
+      errorMsg.textContent = "";
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering Demo...';
+        const res = await fetch('/api/auth/demo-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'owner' })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorMsg.textContent = data.error || 'Demo login failed. Please try again.';
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Shopkeeper';
+          return;
+        }
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('userLoggedIn', 'true');
+        localStorage.setItem('userRole', data.user.role || 'owner');
+        localStorage.setItem('userId', data.user.id);
+        localStorage.setItem('username', data.user.username || 'demo_owner');
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('userFullName', data.user.name || 'Demo Shopkeeper');
+        localStorage.setItem('userPhone', data.user.phone || '');
+        localStorage.setItem('userAddress', data.user.address || '');
+        if (data.user.storeName) localStorage.setItem('storeName', data.user.storeName);
+        if (data.user.pincode) localStorage.setItem('storePincode', data.user.pincode);
+        if (data.user.upiId) localStorage.setItem('userUpiId', data.user.upiId);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        console.error('Shopkeeper demo login error:', err);
+        errorMsg.textContent = 'Server is unreachable. Please check connection and try again.';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-bolt"></i> Try Demo Shopkeeper';
+      }
+    }
+
+    // Auto-redirect if already logged in as owner
+    window.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = localStorage.getItem("userLoggedIn") === "true";
+      const role = localStorage.getItem("userRole");
+      if (isLoggedIn && role === "owner") {
+        window.location.href = "dashboard.html";
+      }
+    });
+  </script>
+</body>
+</html>

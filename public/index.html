@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DailyDukaan - Your Neighborhood Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="welcome-container">
+        <div class="logo-section">
+            <img src="images/logo3.png" alt="DailyDukaan Logo" class="main-logo">
+            <h1 class="brand-name">DailyDukaan</h1>
+            <p class="tagline">Your Trusted Neighborhood Store</p>
+        </div>
+        
+        <div class="features-section">
+            <div class="feature-card">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Easy Billing</h3>
+                <p>Quick and efficient billing system</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-boxes"></i>
+                <h3>Inventory Management</h3>
+                <p>Track your products and stock levels</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Sales Analytics</h3>
+                <p>Monitor your business performance</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-language"></i>
+                <h3>Multi-Language</h3>
+                <p>Support for Hindi, English & Marathi</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-users"></i>
+                <h3>Customer Management</h3>
+                <p>Maintain customer details and loyalty programs</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-truck-loading"></i>
+                <h3>Supplier & Purchases</h3>
+                <p>Manage supplier information and purchase orders</p>
+            </div>
+            </div>
+        
+        <div class="action-section">
+            <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
+                <button class="get-started-btn" style="background: #2e8b57; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; padding: 14px 28px; box-shadow: 0 4px 14px rgba(46,139,87,0.3);" onclick="goToPortal('owner')">
+                    <i class="fas fa-store"></i> Shopkeeper Portal
+                </button>
+                <button class="get-started-btn" style="background: #1b5e20; display: flex; align-items: center; gap: 10px; font-size: 1.05rem; padding: 14px 28px; box-shadow: 0 4px 14px rgba(27,94,32,0.3);" onclick="goToPortal('customer')">
+                    <i class="fas fa-shopping-bag"></i> Customer Store
+                </button>
+            </div>
+            <div style="font-size: 0.92rem; color: #555; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+                <span>New Store Owner? <a href="shopkeeper-signup.html" style="color: #2e8b57; font-weight: 700;">Register Dukaan</a></span>
+                <span>•</span>
+                <span>New Customer? <a href="customer-signup.html" style="color: #2e8b57; font-weight: 700;">Customer Sign Up</a></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        function goToPortal(role) {
+            const savedLanguage = localStorage.getItem("appLanguage");
+            if (!savedLanguage) {
+                localStorage.setItem("targetRole", role);
+                window.location.href = "language.html";
+            } else {
+                if (role === 'owner') {
+                    window.location.href = 'shopkeeper-login.html';
+                } else {
+                    window.location.href = 'customer-login.html';
+                }
+            }
+        }
+
+        function startApp() {
+            goToPortal('customer');
+        }
+
+        // Auto-redirect if user is already logged in
+        window.onload = function() {
+            const isLoggedIn = localStorage.getItem("userLoggedIn");
+            if (isLoggedIn === "true") {
+                const role = localStorage.getItem("userRole");
+                if (role === 'customer') {
+                    window.location.href = "customer.html";
+                } else {
+                    window.location.href = "dashboard.html";
+                }
+            }
+        }
+    </script>
+</body>
+</html>

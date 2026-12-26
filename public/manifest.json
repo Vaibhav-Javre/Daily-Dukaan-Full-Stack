@@ -1,0 +1,21 @@
+{
+  "name": "DailyDukaan - Smart Neighborhood Store",
+  "short_name": "DailyDukaan",
+  "description": "Smart Kirana POS, Inventory, Khata & Local Grocery Ordering Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0fff0",
+  "theme_color": "#2e8b57",
+  "icons": [
+    {
+      "src": "/images/logo3.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logo3.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

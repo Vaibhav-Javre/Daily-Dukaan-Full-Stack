@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+backend/.env
+*.env.local
+
+# SQLite runtime databases & backups
+backend/app.db
+backend/app.db-shm
+backend/app.db-wal
+backend/backups/
+*.db
+*.db-shm
+*.db-wal
+
+# User-uploaded runtime media
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
