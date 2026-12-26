@@ -67,9 +67,31 @@ function seedProductsIfEmpty() {
         { name: 'Premium Pure Refined Sugar 1kg', category: 'Daily Use Products', sellingPrice: 48, costPrice: 40, stock: 50, photo: 'images/sugar.jpg', sku: '890123450010', unit: 'kg', taxRate: 5, hsnCode: '1701' }
       ];
 
-      const ownerRow = db.prepare("SELECT id FROM users WHERE role = 'owner' ORDER BY id ASC LIMIT 1").get();
-      const firstUser = ownerRow || db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').get();
-      const ownerId = firstUser ? firstUser.id : 1;
+      let ownerRow = db.prepare("SELECT id FROM users WHERE role = 'owner' ORDER BY id ASC LIMIT 1").get();
+      if (!ownerRow) {
+        const bcrypt = require('bcrypt');
+        const placeholderHash = bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), 10);
+        const ins = db.prepare(`
+          INSERT OR IGNORE INTO users (email, password_hash, name, username, role, phone, store_name, address, pincode, upi_id, gstin)
+          VALUES (?, ?, ?, ?, 'owner', ?, ?, ?, ?, ?, ?)
+        `).run(
+          'demo.owner@dailydukaan.local',
+          placeholderHash,
+          'Demo Shopkeeper',
+          'demo_owner',
+          '9876543200',
+          'DailyDukaan Demo Store',
+          'Shop 1, Market Road, City Center',
+          '411001',
+          'demo@upi',
+          '27DEMOD1234F1Z5'
+        );
+        ownerRow = ins.lastInsertRowid
+          ? { id: ins.lastInsertRowid }
+          : db.prepare("SELECT id FROM users WHERE email = 'demo.owner@dailydukaan.local'").get();
+      }
+      const ownerId = ownerRow ? ownerRow.id : db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').get()?.id;
+      if (!ownerId) return;
 
       const stmt = db.prepare(`
         INSERT INTO products (user_id, sku, name, category, sale_price, selling_price, cost_price, stock, photo, unit, tax_rate, hsn_code)
